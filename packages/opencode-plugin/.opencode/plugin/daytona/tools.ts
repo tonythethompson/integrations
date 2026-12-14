@@ -13,6 +13,7 @@ import { readTool } from './tools/read'
 import { writeTool } from './tools/write'
 import { editTool } from './tools/edit'
 import { multieditTool } from './tools/multiedit'
+import { patchTool } from './tools/patch'
 import { lsTool } from './tools/ls'
 import { globTool } from './tools/glob'
 import { grepTool } from './tools/grep'
@@ -25,6 +26,7 @@ import type { DaytonaSessionManager } from './core/session-manager'
 type ToolDefinition = {
   description: string
   args: Record<string, z.ZodType>
+  options?: { codemode: boolean; permission?: string }
   execute(args: any, ctx: ToolContext): Promise<string>
 }
 
@@ -36,6 +38,7 @@ function defineTool(name: string, tool: ToolDefinition) {
   return {
     name,
     description: tool.description,
+    ...(tool.options ? { options: tool.options } : {}),
     input: z.object(tool.args),
     async execute(args: unknown, ctx: ToolContext) {
       return { content: await tool.execute(args, ctx) }
@@ -57,6 +60,9 @@ export function createDaytonaTools(
     defineTool('write', writeTool(sessionManager, projectId, worktree)),
     defineTool('edit', editTool(sessionManager, projectId, worktree)),
     defineTool('multiedit', multieditTool(sessionManager, projectId, worktree)),
+    // Replaces the built-in local `patch` tool, which is the only editing tool
+    // some models (gpt-* excluding oss/gpt-4) receive.
+    defineTool('patch', patchTool(sessionManager, projectId, worktree, repoPath)),
     defineTool('ls', lsTool(sessionManager, projectId, worktree)),
     defineTool('glob', globTool(sessionManager, projectId, worktree)),
     defineTool('grep', grepTool(sessionManager, projectId, worktree)),

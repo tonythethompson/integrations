@@ -56,7 +56,11 @@ test('registers sandbox tools and session hooks during setup', async (t) => {
 
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ['shell', 'read', 'write', 'edit', 'multiedit', 'ls', 'glob', 'grep', 'getPreviewURL', 'gitSync'],
+    ['shell', 'read', 'write', 'edit', 'multiedit', 'patch', 'ls', 'glob', 'grep', 'getPreviewURL', 'gitSync'],
+  )
+  assert.deepEqual(
+    tools.find((tool) => tool.name === 'patch').options,
+    { codemode: false, permission: 'edit' },
   )
   assert.deepEqual(
     hooks.map((hook) => hook.name),
